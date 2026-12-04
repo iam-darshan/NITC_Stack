@@ -1,15 +1,18 @@
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, LoaderCircle } from 'lucide-react'
 import React, { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import Spinner from '../componets/Spinner'
 
 function Upload() {
     const { courseCode, categoryID } = useParams()
     const [fileTitle, setFileTitle] = useState("")
     const [file, setFile] = useState()
+    const [loading, setLoading] = useState(false)
 
     const navigate = useNavigate()
 
     const handleUpload = async (e) => {
+        setLoading(true)
         e.preventDefault();
 
         console.log(fileTitle);
@@ -25,25 +28,26 @@ function Upload() {
         }
 
         const formData = new FormData();
-        formData.append("title",fileTitle)
-        formData.append("courseCode",courseCode)
-        formData.append("categoryID",categoryID)
-        formData.append("file",file)
+        formData.append("title", fileTitle)
+        formData.append("courseCode", courseCode)
+        formData.append("categoryID", categoryID)
+        formData.append("file", file)
 
-        try{
-            const res = await fetch("http://127.0.0.1:8000/upload",{
-                method:"POST",
+        try {
+            const res = await fetch("http://127.0.0.1:8000/upload", {
+                method: "POST",
                 body: formData
             })
             console.log(await res.json())
+            setLoading(false)
 
-            if(res.ok){
+            if (res.ok) {
                 alert("File uploaded")
                 navigate(`/courses/${courseCode}/${categoryID}`)
             } else {
                 alert("File upload failed")
             }
-        } catch (e){
+        } catch (e) {
             console.error(e)
         }
     }
@@ -87,10 +91,19 @@ function Upload() {
                     </div>
                     <button
                         type="submit"
-                        className="rounded-xl bg-[#173B5E] p-3 text-white"
+                        disabled={loading}
+                        className="w-full flex items-center justify-center gap-2
+               bg-[#153957] text-white py-3 rounded-lg
+               disabled:opacity-70"
                     >
-                        Upload
-
+                        {loading ? (
+                            <>
+                                <LoaderCircle size={20} className="animate-spin" />
+                                Uploading...
+                            </>
+                        ) : (
+                            "Upload"
+                        )}
                     </button>
                 </form>
             </div>

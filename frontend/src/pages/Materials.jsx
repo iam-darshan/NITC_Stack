@@ -5,17 +5,21 @@ import { useParams } from 'react-router-dom'
 import { courses } from '../data/courses'
 import { ArrowLeft, EllipsisVertical, BookOpen, Upload, Download } from 'lucide-react';
 import pdfIcon from '../assets/pdfIcon.svg'
+import Spinner from '../componets/Spinner';
 
 function Materials() {
     const { courseCode, categoryID } = useParams();
     const [materials, setMaterials] = useState([])
     const [activeMenu, setActiveMenu] = useState()
+    const [loading, setLoading] = useState(false);
 
     const fetchMaterials = async () => {
+        setLoading(true)
         try {
             const res = await fetch("http://127.0.0.1:8000/materials")
             const data = await res.json()
             setMaterials(data)
+            setLoading(false)
         } catch {
             console.log("Unable to retrieve material");
         }
@@ -43,7 +47,7 @@ function Materials() {
     const handleDownload = async (id) => {
         const res = await fetch(`http://127.0.0.1:8000/download?q=${id}`)
     }
-
+    
 
 
 
@@ -86,10 +90,13 @@ function Materials() {
             </div>
             <div className="materialRow flex flex-col gap-4">
 
+                {loading && <Spinner />}
+                
+
                 {materialList.map((material) => (
                     <div className='materialCard w-full flex flex-row justify-between gap-2 items-center'>
                         <a
-                            href={material.fileURL}
+                            href={`http://127.0.0.1:8000/view/${material.id}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="flex flex-1 gap-2 items-center"

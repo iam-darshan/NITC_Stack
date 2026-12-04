@@ -9,6 +9,7 @@ import SemesterSubjects from './pages/SemesterSubjects'
 import Course from './pages/Course'
 import Materials from './pages/Materials'
 import Upload from './pages/Upload'
+import Login from './pages/Login'
 
 const router = createBrowserRouter([
   {
@@ -17,6 +18,10 @@ const router = createBrowserRouter([
       {
         path: '/',
         element : <Home />
+      },
+      {
+        path: '/login',
+        element : <Login />
       },
       {
         path: '/explore',

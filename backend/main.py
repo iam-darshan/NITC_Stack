@@ -1,15 +1,13 @@
 from fastapi import FastAPI,UploadFile,Form,HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
-import shutil,uuid
+from fastapi.responses import RedirectResponse
+import uuid
 from database import get_connection
-import os
+from storage import upload_file,generate_file_url,delete_file
+
 
 
 app = FastAPI()
-app.mount("/files",StaticFiles(directory="upload"),name="files")
-
 
 origin = [
     "http://localhost:5173",
@@ -39,8 +37,7 @@ def sendMaterial():
         id,
         title,
         course_code AS "courseCode",
-        category,
-        file_url AS "fileURL"
+        category
         FROM materials
         """)
         material = cur.fetchall()
@@ -88,21 +85,21 @@ def uploadFile(
 
     conn = None
     cur = None
+    uploaded = False
 
     docName = uuid.uuid4()
-    file_path = "./upload/"+str(docName)+".pdf"
-    file_url = f"http://127.0.0.1:8000/files/{docName}.pdf"
 
     try:
-        with open(file_path,"wb") as f:
-            shutil.copyfileobj(file.file,f)
+        upload_file(file,docName)
+        uploaded = True
+
 
         conn = get_connection()
         cur = conn.cursor()
         cur.execute("""
-        INSERT INTO materials (id,title,course_code,category,file_url)
-        VALUES(%s,%s,%s,%s,%s)
-    """,(docName,title,courseCode,categoryID,file_url))
+        INSERT INTO materials (id,title,course_code,category)
+        VALUES(%s,%s,%s,%s)
+    """,(docName,title,courseCode,categoryID))
         conn.commit()
 
         return {"message": "Upload success"}
@@ -112,8 +109,11 @@ def uploadFile(
         if conn is not None:
             conn.rollback()
 
-        if os.path.exists(file_path):
-            os.remove(file_path)
+        if uploaded:
+            try:
+                delete_file(docName)
+            except Exception as cleanup_error:
+                print("Cleanup failed:", str(cleanup_error))
     
         raise HTTPException(
             status_code=500,
@@ -131,24 +131,21 @@ def uploadFile(
 def downloadFile(id : uuid.UUID):
     conn = None
     cur = None
-    file_path=f"./upload/{id}.pdf"
-
-    if not os.path.exists(file_path):
-        raise HTTPException(
-            status_code=404,
-            detail="File doesn't exist"
-        )
 
     try:
         conn = get_connection()
         cur = conn.cursor()
 
         cur.execute("""
-            SELECT title
+            SELECT title,id
             FROM materials
             WHERE id=%s
         """,(id,))
         material = cur.fetchone()
+
+        url =   generate_file_url(material,"attachment")
+        return RedirectResponse(url=url)
+
 
     except Exception as e:
         print({"Unexpected error:": str(e)})
@@ -164,15 +161,35 @@ def downloadFile(id : uuid.UUID):
         if conn is not None:
             conn.close()
 
-    if material is None:
+
+@app.get("/view/{id}")
+def viewFile(id : uuid.UUID):
+    conn = None
+    cur = None
+
+    try:
+        conn = get_connection()
+        cur = conn.cursor()
+
+        cur.execute("""
+            SELECT title,id
+            FROM materials
+            WHERE id=%s
+        """,(id,))
+        material = cur.fetchone()
+        url = generate_file_url(material,"inline")
+        return RedirectResponse(url=url)
+
+    except Exception as e:
+        print({"Unexpected error:": str(e)})
+
         raise HTTPException(
-            status_code=404,
-            detail="Material not found"
+            status_code=500,
+            detail="File doesnt found in server"
         )
-
-
-    return FileResponse(
-    path=file_path,
-    filename=f"{material['title']}.pdf",
-    content_disposition_type="attachment"
-)
+    
+    finally:
+        if cur is not None:
+            cur.close()
+        if conn is not None:
+            conn.close()
