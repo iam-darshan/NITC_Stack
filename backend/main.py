@@ -11,7 +11,8 @@ app = FastAPI()
 
 origin = [
     "http://localhost:5173",
-    "https://localhost:5174"
+    "https://localhost:5174",
+    "https://nitc-stack.pages.dev"
 ]
 app.add_middleware(
     CORSMiddleware,
