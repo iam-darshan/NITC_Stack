@@ -3,7 +3,7 @@ import { initializeApp } from "firebase/app";
 import { getAnalytics } from "firebase/analytics";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDrjM9heIWiPsvBRmirsWjpnyzo5Ag80fU",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: "nitc-stack.firebaseapp.com",
   projectId: "nitc-stack",
   storageBucket: "nitc-stack.firebasestorage.app",
