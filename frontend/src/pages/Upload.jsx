@@ -2,6 +2,7 @@ import { ArrowLeft, LoaderCircle } from 'lucide-react'
 import React, { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import Spinner from '../componets/Spinner'
+import { API_BASE_URL } from "../config";
 
 function Upload() {
     const { courseCode, categoryID } = useParams()
@@ -34,7 +35,7 @@ function Upload() {
         formData.append("file", file)
 
         try {
-            const res = await fetch("http://127.0.0.1:8000/upload", {
+            const res = await fetch(`${API_BASE_URL}/upload`, {
                 method: "POST",
                 body: formData
             })

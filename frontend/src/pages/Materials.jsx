@@ -6,6 +6,7 @@ import { courses } from '../data/courses'
 import { ArrowLeft, EllipsisVertical, BookOpen, Upload, Download } from 'lucide-react';
 import pdfIcon from '../assets/pdfIcon.svg'
 import Spinner from '../componets/Spinner';
+import { API_BASE_URL } from "../config";
 
 function Materials() {
     const { courseCode, categoryID } = useParams();
@@ -16,7 +17,7 @@ function Materials() {
     const fetchMaterials = async () => {
         setLoading(true)
         try {
-            const res = await fetch("http://127.0.0.1:8000/materials")
+            const res = await fetch(`${API_BASE_URL}/materials`)
             const data = await res.json()
             setMaterials(data)
             setLoading(false)
@@ -45,7 +46,7 @@ function Materials() {
     }
 
     const handleDownload = async (id) => {
-        const res = await fetch(`http://127.0.0.1:8000/download?q=${id}`)
+        const res = await fetch(`${API_BASE_URL}/download?q=${id}`)
     }
     
 
@@ -96,7 +97,7 @@ function Materials() {
                 {materialList.map((material) => (
                     <div className='materialCard w-full flex flex-row justify-between gap-2 items-center'>
                         <a
-                            href={`http://127.0.0.1:8000/view/${material.id}`}
+                            href={`${API_BASE_URL}/view/${material.id}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="flex flex-1 gap-2 items-center"
@@ -117,7 +118,7 @@ function Materials() {
                                 z-50">
 
                                     <a
-                                        href={`http://127.0.0.1:8000/download/${material.id}`}
+                                        href={`${API_BASE_URL}/download/${material.id}`}
                                         target="_blank" 
                                         rel="noopener noreferrer"
                                         className="flex items-center gap-2"
