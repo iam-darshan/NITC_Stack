@@ -43,7 +43,6 @@ function Upload() {
             setLoading(false)
 
             if (res.ok) {
-                alert("File uploaded")
                 navigate(`/courses/${courseCode}/${categoryID}`)
             } else {
                 alert("File upload failed")
