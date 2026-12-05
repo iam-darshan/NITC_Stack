@@ -31,7 +31,7 @@ function Course() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F7F5EE] px-4 py-5 pb-24 font-text">
+    <div className="min-h-screen px-4 py-5 pb-24 font-text">
 
       <button
         onClick={() => window.history.back()}
